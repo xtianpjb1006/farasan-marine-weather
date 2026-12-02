@@ -1,0 +1,314 @@
+/*
+ * Farasan Marine Weather — design tokens
+ * Philosophy: Operational console (brief). Swiss-style utility: 4px base, tight
+ * scale, tabular numerals, status colour reserved for status.
+ * Deviations:
+ *  - Fonts: system stack (Segoe UI on the Ally, Roboto on Android). Satisfies
+ *    "no CDN fonts" with zero bytes bundled; both have tabular figures.
+ *  - Chrome (rail, header, bottom bar) is navy in BOTH themes, per the spec's
+ *    "dark navy theme"; light theme = navy chrome + light cards.
+ *  - Status chips are solid fills + word, never colour alone. Wave warning is
+ *    amber-on-dark-text so it can't be confused with PARTIAL DATA (orange, white text).
+ *  - Motion is near-zero by design (brief: no celebratory or alarming motion).
+ * Copied to src/styles/tokens.css at build time (Phase 6).
+ */
+
+:root {
+  /* ---- Color: surfaces ---- */
+  --color-bg-primary: #eef2f6;        /* page */
+  --color-bg-secondary: #ffffff;      /* cards */
+  --color-bg-tertiary: #e3e9f0;       /* inputs, wells, table stripes */
+  --color-bg-inverse: #0b1f3a;        /* = chrome */
+
+  --color-chrome-bg: #0b1f3a;         /* rail, header, bottom bar */
+  --color-chrome-bg-active: #17345c;  /* selected nav item */
+  --color-chrome-text: #e6edf5;
+  --color-chrome-text-muted: #a9b8cc;
+
+  /* ---- Color: text ---- */
+  --color-text-primary: #0f1b2d;
+  --color-text-secondary: #44546a;
+  --color-text-tertiary: #56647a;     /* placeholder/disabled; still ≥4.5 on all surfaces */
+  --color-text-inverse: #ffffff;
+  --color-text-link: #1d4ed8;
+
+  /* ---- Color: borders ---- */
+  --color-border-primary: #c5cfdb;
+  --color-border-secondary: #dde4ec;
+  --color-border-focus: #2563eb;
+  --color-border-control: #76859b;   /* input/button outlines: ≥3:1 on all surfaces (WCAG 1.4.11) */
+
+  /* ---- Color: actions ---- */
+  --color-accent-primary: #1d4ed8;
+  --color-accent-primary-hover: #1e40af;
+  --color-accent-primary-active: #1e3a8a;
+  --color-accent-secondary: #0b1f3a;
+  --color-text-on-accent: #ffffff;    /* button text, both themes */
+
+  /* ---- Color: status (classification) — solid chip fill + on-colour text ---- */
+  --color-status-bad: #b42318;
+  --color-status-on-bad: #ffffff;
+  --color-status-bad-subtle: #fdecea;      /* row/cell tint */
+  --color-text-bad: #b42318;               /* over-threshold numbers */
+  --color-text-good: #067647;              /* status words as text (AA) */
+  --color-text-partial: #9c3d07;          /* ≥4.5 on every light surface */
+  --color-status-good: #067647;
+  --color-status-on-good: #ffffff;
+  --color-status-good-subtle: #e7f6ee;
+  --color-status-partial: #b54708;         /* PARTIAL DATA (orange) */
+  --color-status-on-partial: #ffffff;
+  --color-status-partial-subtle: #fdf0e6;
+  --color-status-unavailable: #5d6b80;     /* DATA UNAVAILABLE (gray) */
+  --color-status-on-unavailable: #ffffff;
+  --color-status-unavailable-subtle: #eceff3;
+  --color-status-wave: #fdb022;            /* Wave warning (amber) */
+  --color-status-on-wave: #3a2700;
+  --color-status-wave-subtle: #fff6e0;
+
+  /* generic aliases required by the token contract */
+  --color-status-success: var(--color-status-good);
+  --color-status-error: var(--color-status-bad);
+  --color-status-warning: var(--color-status-wave);
+  --color-status-info: var(--color-accent-primary);
+
+  /* data-type tags */
+  --color-tag-forecast: #1d4ed8;
+  --color-tag-past-forecast: #6d28d9;
+  --color-tag-reanalysis: #44546a;
+  --color-tag-stale: #9c3d07;
+
+  /* charts */
+  --color-chart-wind: #257de0;      /* validated pair (dataviz validator, 2026-12-02) */
+  --color-chart-gust: #d9622b;
+  --color-chart-wave: #0e7490;
+  --color-chart-threshold: #44546a;        /* neutral dashed + label; red is reserved for BAD */
+  --color-chart-grid: #dde4ec;
+  --color-chart-axis: #44546a;
+
+  --color-surface-overlay: rgba(11, 31, 58, 0.55);
+
+  /* ---- Spacing (4px base) ---- */
+  --space-0: 0;
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-3: 3px;
+  --space-4: 4px;
+  --space-5: 6px;
+  --space-6: 8px;
+  --space-7: 12px;
+  --space-8: 16px;
+  --space-9: 24px;
+  --space-10: 32px;
+  --space-11: 48px;
+  --space-12: 64px;
+
+  /* ---- Typography ---- */
+  --font-family-display: "Segoe UI Variable Display", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-family-body: "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-family-mono: "Cascadia Mono", Consolas, "Roboto Mono", ui-monospace, monospace;
+  --font-numeric: tabular-nums;              /* apply via font-variant-numeric */
+
+  --font-size-xs: 0.75rem;   /* 12 — tags, axis labels */
+  --font-size-sm: 0.875rem;  /* 14 — table cells, secondary */
+  --font-size-base: 1rem;    /* 16 — body */
+  --font-size-md: 1.125rem;  /* 18 — card titles */
+  --font-size-lg: 1.375rem;  /* 22 — page titles */
+  --font-size-xl: 1.75rem;   /* 28 — key figures (peak wind) */
+  --font-size-2xl: 2.25rem;  /* 36 — verdict word, phone */
+  --font-size-3xl: 3rem;     /* 48 — verdict word, PC */
+  --font-size-4xl: 3.75rem;  /* 60 — reserved */
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.15;
+  --line-height-normal: 1.45;
+  --line-height-relaxed: 1.6;
+
+  --letter-spacing-tight: -0.01em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.06em;   /* status words, all-caps labels */
+
+  /* ---- Layout ---- */
+  --max-width-content: 68ch;
+  --max-width-wide: 1120px;
+  --max-width-page: 1440px;
+  --nav-rail-width: 88px;
+  --bottom-bar-height: 64px;
+  --hit-target-min: 44px;
+
+  --border-radius-sm: 4px;
+  --border-radius-md: 6px;
+  --border-radius-lg: 10px;
+  --border-radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.08);
+  --shadow-md: 0 2px 6px rgba(15, 27, 45, 0.10), 0 1px 2px rgba(15, 27, 45, 0.06);
+  --shadow-lg: 0 8px 24px rgba(15, 27, 45, 0.16);
+  --shadow-focus: 0 0 0 3px rgba(37, 99, 235, 0.45);
+
+  /* ---- Motion (near-zero by design) ---- */
+  --duration-instant: 50ms;
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --duration-slower: 400ms;
+  --easing-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --easing-in: cubic-bezier(0.4, 0, 1, 1);
+  --easing-out: cubic-bezier(0, 0, 0.2, 1);
+  --easing-bounce: cubic-bezier(0.4, 0, 0.2, 1); /* no bounce in this philosophy */
+
+  /* ---- Breakpoints (reference; use in media queries as literals) ---- */
+  --breakpoint-sm: 375px;
+  --breakpoint-md: 768px;    /* below: phone layout (bottom bar) */
+  --breakpoint-lg: 1024px;   /* above: rail + two columns */
+  --breakpoint-xl: 1280px;   /* Ally X usable width */
+  --breakpoint-2xl: 1536px;
+}
+
+/* Dark: cool navy, not inverted. Cards lift from the page instead of shadows. */
+[data-theme="dark"] {
+  --color-bg-primary: #071426;
+  --color-bg-secondary: #0f2340;
+  --color-bg-tertiary: #16304f;
+  --color-bg-inverse: #e6edf5;
+
+  --color-chrome-bg: #050f1e;
+  --color-chrome-bg-active: #16304f;
+  --color-chrome-text: #e6edf5;
+  --color-chrome-text-muted: #9aabc2;
+
+  --color-text-primary: #e6edf5;
+  --color-text-secondary: #b3c0d1;
+  --color-text-tertiary: #8b9bb2;
+  --color-text-inverse: #0f1b2d;
+  --color-text-link: #8db4ff;
+
+  --color-border-primary: #2b4566;
+  --color-border-secondary: #1d3453;
+  --color-border-focus: #8db4ff;
+  --color-border-control: #6d86a8;
+
+  --color-accent-primary: #3b6fe0;
+  --color-accent-primary-hover: #3366d6;
+  --color-accent-primary-active: #2f5ec7;
+  --color-accent-secondary: #e6edf5;
+
+  --color-status-bad: #d92d20;
+  --color-status-on-bad: #ffffff;
+  --color-status-bad-subtle: #3d1416;
+  --color-text-bad: #ff8a80;
+  --color-text-good: #4cc38a;
+  --color-text-partial: #f8a35c;
+  --color-status-good: #0a8550;
+  --color-status-on-good: #ffffff;
+  --color-status-good-subtle: #0e2f25;
+  --color-status-partial: #c4540c;
+  --color-status-on-partial: #ffffff;
+  --color-status-partial-subtle: #3a2310;
+  --color-status-unavailable: #66768c;
+  --color-status-on-unavailable: #ffffff;
+  --color-status-unavailable-subtle: #1f2b3b;
+  --color-status-wave: #fdb022;
+  --color-status-on-wave: #3a2700;
+  --color-status-wave-subtle: #3a2c0c;
+
+  --color-tag-forecast: #8db4ff;
+  --color-tag-past-forecast: #c4a8ff;
+  --color-tag-reanalysis: #b3c0d1;
+  --color-tag-stale: #f8a35c;
+
+  --color-chart-wind: #338ced;
+  --color-chart-gust: #e76624;
+  --color-chart-wave: #5cc8de;
+  --color-chart-threshold: #b3c0d1;
+  --color-chart-grid: #1d3453;
+  --color-chart-axis: #b3c0d1;
+
+  --color-surface-overlay: rgba(0, 0, 0, 0.6);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --shadow-focus: 0 0 0 3px rgba(141, 180, 255, 0.55);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg-primary: #071426;
+    --color-bg-secondary: #0f2340;
+    --color-bg-tertiary: #16304f;
+    --color-bg-inverse: #e6edf5;
+
+    --color-chrome-bg: #050f1e;
+    --color-chrome-bg-active: #16304f;
+    --color-chrome-text: #e6edf5;
+    --color-chrome-text-muted: #9aabc2;
+
+    --color-text-primary: #e6edf5;
+    --color-text-secondary: #b3c0d1;
+    --color-text-tertiary: #8b9bb2;
+    --color-text-inverse: #0f1b2d;
+    --color-text-link: #8db4ff;
+
+    --color-border-primary: #2b4566;
+    --color-border-secondary: #1d3453;
+    --color-border-focus: #8db4ff;
+    --color-border-control: #6d86a8;
+
+    --color-accent-primary: #3b6fe0;
+    --color-accent-primary-hover: #3366d6;
+    --color-accent-primary-active: #2f5ec7;
+    --color-accent-secondary: #e6edf5;
+
+    --color-status-bad: #d92d20;
+    --color-status-on-bad: #ffffff;
+    --color-status-bad-subtle: #3d1416;
+    --color-text-bad: #ff8a80;
+    --color-text-good: #4cc38a;
+    --color-text-partial: #f8a35c;
+    --color-status-good: #0a8550;
+    --color-status-on-good: #ffffff;
+    --color-status-good-subtle: #0e2f25;
+    --color-status-partial: #c4540c;
+    --color-status-on-partial: #ffffff;
+    --color-status-partial-subtle: #3a2310;
+    --color-status-unavailable: #66768c;
+    --color-status-on-unavailable: #ffffff;
+    --color-status-unavailable-subtle: #1f2b3b;
+    --color-status-wave: #fdb022;
+    --color-status-on-wave: #3a2700;
+    --color-status-wave-subtle: #3a2c0c;
+
+    --color-tag-forecast: #8db4ff;
+    --color-tag-past-forecast: #c4a8ff;
+    --color-tag-reanalysis: #b3c0d1;
+    --color-tag-stale: #f8a35c;
+
+    --color-chart-wind: #338ced;
+    --color-chart-gust: #e76624;
+    --color-chart-wave: #5cc8de;
+    --color-chart-threshold: #b3c0d1;
+    --color-chart-grid: #1d3453;
+    --color-chart-axis: #b3c0d1;
+
+    --color-surface-overlay: rgba(0, 0, 0, 0.6);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.55);
+    --shadow-focus: 0 0 0 3px rgba(141, 180, 255, 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-slow: 0ms;
+    --duration-slower: 0ms;
+  }
+}
