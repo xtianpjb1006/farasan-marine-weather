@@ -24,6 +24,12 @@ test("bad points dropped, duplicates dropped, never zero enabled", () => {
   expect(sanitizeSettings({ ...D, points: [] }).points).toEqual(D.points);
 });
 
+test("theme: valid kept, anything else → system", () => {
+  expect(sanitizeSettings({ ...D, theme: "dark" }).theme).toBe("dark");
+  expect(sanitizeSettings({ ...D, theme: "purple" }).theme).toBe("system");
+  expect(sanitizeSettings({}).theme).toBe("system");
+});
+
 test("point problems are explained", () => {
   expect(pointProblem({ name: "A", lat: 16.7, lon: 42 })).toBeNull();
   expect(pointProblem({ name: "", lat: 16.7, lon: 42 })).toMatch(/Name/);

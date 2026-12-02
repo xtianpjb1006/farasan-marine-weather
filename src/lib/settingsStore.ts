@@ -9,9 +9,13 @@ export interface Settings {
   timezone: string;
   refreshMinutes: number;
   points: MonitoringPoint[];
+  theme: Theme;
 }
 
-export const DEFAULT_SETTINGS: Settings = { ...DEFAULT_RULES, timezone: "Asia/Riyadh", refreshMinutes: 30, points: DEFAULT_POINTS };
+export type Theme = "system" | "light" | "dark";
+export const THEMES: Theme[] = ["system", "light", "dark"];
+
+export const DEFAULT_SETTINGS: Settings = { ...DEFAULT_RULES, timezone: "Asia/Riyadh", refreshMinutes: 30, points: DEFAULT_POINTS, theme: "system" };
 
 // Southern Red Sea box: catches swapped lat/lon and typos, still allows new sailing areas.
 export const POINT_BOX = { latMin: 12, latMax: 22, lonMin: 36, lonMax: 46 };
@@ -61,6 +65,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     timezone: validTimezone(r.timezone) ? r.timezone : d.timezone,
     refreshMinutes: num(r.refreshMinutes, 5, 360, true) ?? d.refreshMinutes,
     points: unique.some((p) => p.enabled) ? unique : d.points, // never zero enabled points
+    theme: THEMES.includes(r.theme as Theme) ? (r.theme as Theme) : d.theme,
   };
 }
 

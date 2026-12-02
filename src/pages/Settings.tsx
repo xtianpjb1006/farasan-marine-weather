@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DEFAULT_SETTINGS, useSettings, useUpdateSettings } from "../state/settings";
-import { POINT_BOX, pointProblem, validTimezone } from "../lib/settingsStore";
+import { POINT_BOX, pointProblem, validTimezone, type Theme } from "../lib/settingsStore";
 import type { MonitoringPoint } from "../config/points";
 import { Tabs } from "../components/Tabs";
 import { href } from "../router";
@@ -48,7 +48,7 @@ function General() {
     setMsg(ok ? { ok: true, text: "Saved. Every screen and export now uses these settings." } : { ok: false, text: "Applied for now, but this browser would not save it (private mode?)." });
   }
   function reset() {
-    save({ ...DEFAULT_SETTINGS, points: s.points });
+    save({ ...DEFAULT_SETTINGS, points: s.points, theme: s.theme });
     setD({ wind: "20", wave: "0.6", start: 6, end: 12, tz: "Asia/Riyadh", refresh: "30" });
     setMsg({ ok: true, text: "Defaults restored (20 kn, 0.6 m, 06:00–12:00, Asia/Riyadh, 30 min). Points unchanged." });
   }
@@ -56,6 +56,13 @@ function General() {
   return (
     <form className="card form" onSubmit={submit} noValidate>
       <h1 className="page-title">General</h1>
+      <Field label="Theme" help="Applies straight away. Auto follows this device's light/dark setting.">
+        <select value={s.theme} onChange={(e) => save({ ...s, theme: e.target.value as Theme })}>
+          <option value="system">Auto (device)</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </Field>
       <Field label="Wind threshold (kn)" help="BAD when sustained wind OR gust reaches this at any point." err={errs.wind}>
         <input type="number" inputMode="decimal" step="0.5" min={1} max={100} value={d.wind} onChange={(e) => setD({ ...d, wind: e.target.value })} />
       </Field>

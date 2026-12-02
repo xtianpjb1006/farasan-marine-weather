@@ -452,3 +452,5 @@ code { font-family: var(--font-family-mono); font-size: 0.9em; }
 .seg[aria-current="true"] { background: var(--color-accent-secondary); color: var(--color-bg-secondary); }
 .scroll-x:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 .statusbar-credit { font-size: var(--font-size-xs); color: var(--color-text-secondary); display: inline-flex; align-items: center; min-height: var(--hit-target-min); }
+/* Theme toggle sits at the bottom of the rail. */
+.rail-theme { margin-top: auto; }
