@@ -24,7 +24,7 @@ export interface Rules {
   windowEndHour: number; // inclusive
 }
 
-export const DEFAULT_RULES: Rules = { windThresholdKn: 20, waveThresholdM: 0.6, windowStartHour: 6, windowEndHour: 12 };
+export const DEFAULT_RULES: Rules = { windThresholdKn: 19, waveThresholdM: 0.6, windowStartHour: 6, windowEndHour: 12 };
 
 export interface Peak {
   value: number;

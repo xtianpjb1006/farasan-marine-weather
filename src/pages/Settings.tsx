@@ -49,8 +49,8 @@ function General() {
   }
   function reset() {
     save({ ...DEFAULT_SETTINGS, points: s.points, theme: s.theme });
-    setD({ wind: "20", wave: "0.6", start: 6, end: 12, tz: "Asia/Riyadh", refresh: "30" });
-    setMsg({ ok: true, text: "Defaults restored (20 kn, 0.6 m, 06:00–12:00, Asia/Riyadh, 30 min). Points unchanged." });
+    setD({ wind: "19", wave: "0.6", start: 6, end: 12, tz: "Asia/Riyadh", refresh: "30" });
+    setMsg({ ok: true, text: "Defaults restored (19 kn, 0.6 m, 06:00–12:00, Asia/Riyadh, 30 min). Points unchanged." });
   }
 
   return (

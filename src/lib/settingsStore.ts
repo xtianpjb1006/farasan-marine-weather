@@ -69,12 +69,22 @@ export function sanitizeSettings(raw: unknown): Settings {
   };
 }
 
-const KEY = "farasan-settings-v1";
+const KEY = "farasan-settings-v2";
+const OLD_KEY = "farasan-settings-v1";
+
+/** v1 saved the old 20 kn default along with everything else; owner moved the default to 19 kn (2026-12-03). */
+export function migrateV1(raw: unknown): Settings {
+  const r = raw && typeof raw === "object" ? { ...(raw as Record<string, unknown>) } : {};
+  if (r.windThresholdKn === 20) delete r.windThresholdKn;
+  return sanitizeSettings(r);
+}
 
 export function loadSettings(): Settings {
   try {
     const s = localStorage.getItem(KEY);
-    return s ? sanitizeSettings(JSON.parse(s)) : DEFAULT_SETTINGS;
+    if (s) return sanitizeSettings(JSON.parse(s));
+    const old = localStorage.getItem(OLD_KEY);
+    return old ? migrateV1(JSON.parse(old)) : DEFAULT_SETTINGS;
   } catch {
     return DEFAULT_SETTINGS;
   }

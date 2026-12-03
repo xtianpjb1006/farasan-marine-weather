@@ -30,10 +30,11 @@ const day = (rs: Reading[]) => classify(rs, P, H, R);
 const badAt = (kn: number, hs: number[]) => grid(10, hs.map((h) => r("a", h, kn)));
 
 describe("wind threshold per hour (owner test cases)", () => {
-  test("19 kn → GOOD", () => expect(day(grid(19)).status).toBe("GOOD"));
-  test("19.9 kn → GOOD", () => expect(day(grid(19.9)).status).toBe("GOOD"));
-  test("20 kn every hour → BAD", () => expect(day(grid(20)).status).toBe("BAD"));
-  test("one point at 20 kn makes that hour BAD", () => expect(classify(badAt(20, [9]), P, [9], R).status).toBe("BAD"));
+  test("threshold is 19 kn", () => expect(R.windThresholdKn).toBe(19));
+  test("18 kn → GOOD", () => expect(day(grid(18)).status).toBe("GOOD"));
+  test("18.9 kn → GOOD", () => expect(day(grid(18.9)).status).toBe("GOOD"));
+  test("19 kn every hour → BAD", () => expect(day(grid(19)).status).toBe("BAD"));
+  test("one point at 19 kn makes that hour BAD", () => expect(classify(badAt(19, [9]), P, [9], R).status).toBe("BAD"));
 });
 
 describe("majority of window hours (owner decision)", () => {

@@ -1,7 +1,7 @@
 # Farasan Marine Weather
 
 A single-page web app that answers one question before a trip around the Farasan Islands
-(Jazan, Saudi Arabia): **will the wind reach 20 knots anywhere in the archipelago between
+(Jazan, Saudi Arabia): **will the wind reach 19 knots anywhere in the archipelago between
 06:00 and 12:00?**
 
 It shows a GOOD / BAD verdict for the sailing window, a 7-day forecast, a map of 15 monitoring
@@ -17,7 +17,7 @@ views can disagree.
 
 | | |
 |---|---|
-| **BAD hour** | sustained wind ≥ 20 kn at any monitored point in that hour (gusts are shown but not counted) |
+| **BAD hour** | sustained wind ≥ 19 kn at any monitored point in that hour (gusts are shown but not counted) |
 | **BAD** | more than half of the 06:00–12:00 hours are BAD (e.g. 4 BAD + 3 GOOD) |
 | **GOOD** | every point has data and BAD hours are not more than half (e.g. 2 BAD + 5 GOOD) |
 | **PARTIAL DATA** | not BAD, but some point-hours have no data — GOOD can't be confirmed |

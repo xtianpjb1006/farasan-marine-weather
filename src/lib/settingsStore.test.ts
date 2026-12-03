@@ -1,4 +1,10 @@
-import { DEFAULT_SETTINGS as D, pointProblem, sanitizeSettings } from "./settingsStore";
+import { DEFAULT_SETTINGS as D, migrateV1, pointProblem, sanitizeSettings } from "./settingsStore";
+
+test("default threshold is 19 kn; v1's saved 20 becomes 19, other choices kept", () => {
+  expect(D.windThresholdKn).toBe(19);
+  expect(migrateV1({ ...D, windThresholdKn: 20, theme: "dark" })).toMatchObject({ windThresholdKn: 19, theme: "dark" });
+  expect(migrateV1({ ...D, windThresholdKn: 22 }).windThresholdKn).toBe(22);
+});
 
 test("garbage → defaults", () => {
   expect(sanitizeSettings(null)).toEqual(D);

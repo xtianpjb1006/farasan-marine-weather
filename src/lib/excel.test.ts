@@ -84,7 +84,7 @@ test("BAD sheet = only BAD days; gust-only Aug 3 is GOOD; bad-hour count shown",
   let n = 0;
   daily.eachRow((r, i) => i > 1 && r.getCell(9).value === "BAD WEATHER" && n++);
   expect(bad.rowCount - 1).toBe(n);
-  expect(n).toBe(4); // Aug 10, 11, 22, 23
+  expect(n).toBe(6); // Aug 9, 10, 11, 21, 22, 23 (≥ 19 kn)
   expect(daily.getRow(4).getCell(9).value).toBe("GOOD WEATHER");
   expect(daily.getRow(11).getCell(9).value).toBe("BAD WEATHER");
   expect(daily.getRow(11).getCell(10).value).toBe("4 of 7");
