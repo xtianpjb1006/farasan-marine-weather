@@ -27,22 +27,22 @@ export function daySummary(r: Result, c: Ctx): string[] {
   }
 
   const ms = r.maxSustained!;
-  let s = `During the monitoring window ${c.windowLabel}, the maximum wind speed ${reach} ${k(ms.value)} at ${hhmm(ms.time)} (${c.name(ms.pointId)})`;
-  if (r.maxGust) s += `, with gusts up to ${k(r.maxGust.value)} at ${hhmm(r.maxGust.time)} (${c.name(r.maxGust.pointId)})`;
-  out.push(s + ".");
+  out.push(`During the monitoring window ${c.windowLabel}, the maximum sustained wind speed ${reach} ${k(ms.value)} at ${hhmm(ms.time)} (${c.name(ms.pointId)}).`);
 
+  const n = r.affectedHours.length;
+  const hrs = `${n} of ${r.hoursInWindow} hours (${hourRanges(r.affectedHours)})`;
+  const at = `at ${r.affectedPointIds.length} of ${c.pointCount} monitored points`;
   if (r.status === "BAD") {
-    const by = r.trigger === "gust" ? "by gusts" : r.trigger === "sustained" ? "by sustained wind" : "by sustained wind and gusts";
+    out.push(`Sustained wind ${c.isFuture ? "is forecast to reach" : "reached"} the ${c.windThresholdKn}-knot threshold in ${hrs}, ${at} — more than half of the window.`);
+  } else if (n) {
     out.push(
-      `The ${c.windThresholdKn}-knot threshold was ${c.isFuture ? "forecast to be " : ""}reached ${by} at ${r.affectedPointIds.length} of ${c.pointCount} monitored points, during ${hourRanges(r.affectedHours)}.`,
+      `Sustained wind ${c.isFuture ? "is forecast to reach" : "reached"} the ${c.windThresholdKn}-knot threshold in ${hrs}, ${at} — not more than half of the window` +
+        (r.status === "GOOD" ? ", so the day stays GOOD." : "."),
     );
   } else if (r.status === "GOOD") {
-    out.push(`Sustained wind and gusts ${c.isFuture ? "are forecast to stay" : "stayed"} below the ${c.windThresholdKn}-knot threshold at all ${c.pointCount} monitored points.`);
-  } else {
-    out.push(
-      `No point with data reached the ${c.windThresholdKn}-knot threshold, but ${r.missingSlots} point-hours have no wind data, so GOOD WEATHER cannot be confirmed.`,
-    );
+    out.push(`Sustained wind ${c.isFuture ? "is forecast to stay" : "stayed"} below the ${c.windThresholdKn}-knot threshold at all ${c.pointCount} monitored points.`);
   }
+  if (r.status === "PARTIAL") out.push(`${r.missingSlots} point-hours have no wind data, so GOOD WEATHER cannot be confirmed.`);
 
   if (r.maxWave) {
     let w = `Maximum wave height ${c.isFuture ? "is forecast at" : "was"} ${r.maxWave.value.toFixed(2)} m at ${hhmm(r.maxWave.time)} (${c.name(r.maxWave.pointId)}).`;

@@ -17,9 +17,10 @@ views can disagree.
 
 | | |
 |---|---|
-| **BAD** | sustained wind **or gust** ≥ 20 kn at any monitored point, any hour 06:00–12:00 |
-| **GOOD** | every point has data and everything stays below 20 kn |
-| **PARTIAL DATA** | nothing reached 20 kn but some point-hours have no data — GOOD can't be confirmed |
+| **BAD hour** | sustained wind ≥ 20 kn at any monitored point in that hour (gusts are shown but not counted) |
+| **BAD** | more than half of the 06:00–12:00 hours are BAD (e.g. 4 BAD + 3 GOOD) |
+| **GOOD** | every point has data and BAD hours are not more than half (e.g. 2 BAD + 5 GOOD) |
+| **PARTIAL DATA** | not BAD, but some point-hours have no data — GOOD can't be confirmed |
 | **DATA UNAVAILABLE** | the source has no wind data for the window |
 | **Wave warning** | separate amber warning at ≥ 0.6 m significant wave height; never changes GOOD/BAD |
 
@@ -55,8 +56,8 @@ boundary in OpenStreetMap (relation 12430369), so each point falls in a distinct
 - **Updates only while open.** There is no background job. The app refreshes when opened, every
   30 minutes while open (configurable), and when you return to the tab. After a failed refresh it
   retries every minute.
-- **Gusts count.** Because gusts at 20 kn also make a day BAD, BAD days are common: in 2025, 207 of
-  365 days were BAD, 173 of them from gusts alone.
+- **Hour by hour runs to 23:00.** Today, tomorrow and the 7-day forecast also show 13:00–23:00 for
+  information; those hours never change the day's verdict.
 - **Free tier.** Open-Meteo's free API is for non-commercial use and needs no key. A full year of
   history is about 24 requests.
 

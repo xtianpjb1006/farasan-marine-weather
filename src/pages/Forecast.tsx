@@ -1,4 +1,4 @@
-import { classify, hourOf, windowHours, type Reading } from "../lib/classify";
+import { classify, displayHours, hourOf, hourRules, windowHours, type Reading } from "../lib/classify";
 import { STATUS_HEADLINE, STATUS_WORD, kn, m } from "../lib/format";
 import { addDays, daysBetween, longDate, todayIn, weekday } from "../lib/dates";
 import { enabledPoints, useSettings } from "../state/settings";
@@ -38,6 +38,19 @@ export function Forecast() {
   const rows = hourlyMax(all);
   const results = dates.map((d) => ({ d, res: classify(all.filter((r) => r.time.startsWith(d)), ids, hours, s) }));
   const bad = results.filter((x) => x.res.status === "BAD");
+  const after = displayHours(s).filter((h) => h > s.windowEndHour);
+  const cells = (d: string, hs: number[], label: string, extra = "") => (
+    <ol className={`hour-cells ${extra}`} aria-label={label}>
+      {hs.map((h) => {
+        const hr = classify(all.filter((r) => r.time.startsWith(d) && hourOf(r.time) === h), ids, [h], hourRules(s, h));
+        return (
+          <li key={h} className={`hc hc-${hr.status.toLowerCase()}`} title={`${pad(h)} ${STATUS_WORD[hr.status]}`} aria-label={`${pad(h)} ${STATUS_WORD[hr.status]}`}>
+            <span>{String(h).padStart(2, "0")}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
   const withData = new Set(all.filter((r) => r.time.startsWith(today) && r.sustainedKn != null).map((r) => r.pointId)).size;
   const bands = dates.map((d) => ({ from: `${d}T${pad(s.windowStartHour)}`, to: `${d}T${pad(s.windowEndHour)}` }));
   const dayTicks = dates.map((d) => `${d}T00:00`);
@@ -74,19 +87,11 @@ export function Forecast() {
                   <p className="day-card-sub">{STATUS_HEADLINE[res.status]}</p>
                   <dl className="day-card-figs">
                     <div><dt>Wind</dt><dd>{kn(res.maxSustained?.value)}</dd></div>
-                    <div><dt>Gust</dt><dd>{kn(res.maxGust?.value)}</dd></div>
                     <div><dt>Wave</dt><dd>{m(res.maxWave?.value)}{res.waveWarning && <span className="wave-dot" title="Wave warning" aria-label="Wave warning"> ⚠</span>}</dd></div>
                   </dl>
-                  <ol className="hour-cells" aria-label="Status by hour">
-                    {hours.map((h) => {
-                      const hr = classify(all.filter((r) => r.time.startsWith(d) && hourOf(r.time) === h), ids, [h], s);
-                      return (
-                        <li key={h} className={`hc hc-${hr.status.toLowerCase()}`} title={`${pad(h)} ${STATUS_WORD[hr.status]}`} aria-label={`${pad(h)} ${STATUS_WORD[hr.status]}`}>
-                          <span>{String(h).padStart(2, "0")}</span>
-                        </li>
-                      );
-                    })}
-                  </ol>
+                  {cells(d, hours, "Status by hour")}
+                  <p className="hour-after-label">After the window — not counted</p>
+                  {cells(d, after, "Status by hour after the window, not counted", "hour-cells-after")}
                 </a>
               </li>
             ))}

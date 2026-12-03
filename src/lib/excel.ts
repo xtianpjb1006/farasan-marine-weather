@@ -84,7 +84,7 @@ function table(ws: ExcelJS.Worksheet, headRow: number, cols: number) {
 
 const DAILY_COLS = [
   "Date", "Day", "Monitoring Period", "Max Wind (kn)", "Max Gust (kn)", "Avg Wind (kn)", "Max Wave Height (m)", "Avg Wave Height (m)",
-  "Weather Status", "Trigger", "Affected Hours", "Affected Locations", "Wave Warning", "Data Quality", "Data Type",
+  "Weather Status", "Bad Hours", "Affected Hours", "Affected Locations", "Wave Warning", "Data Quality", "Data Type",
 ];
 const STATUS_COL = 9;
 
@@ -98,7 +98,7 @@ function dailySheet(wb: ExcelJS.Workbook, name: string, days: DayRow[], inp: Rep
       utcDate(date), weekday(date), period,
       r1(res?.maxSustained?.value), r1(res?.maxGust?.value), r1(res?.avgSustainedKn), r2(res?.maxWave?.value), r2(res?.avgWaveM),
       statusLabel(res),
-      res?.trigger ? (res.trigger === "both" ? "Sustained + gust" : res.trigger === "gust" ? "Gust" : "Sustained") : "",
+      res && res.status !== "UNAVAILABLE" ? `${res.affectedHours.length} of ${res.hoursInWindow}` : "",
       res?.affectedHours.length ? hourRanges(res.affectedHours) : res ? "None" : "",
       res?.affectedPointIds.map(nameOf).join(", ") ?? "",
       res?.waveWarning ? `Yes (≥ ${inp.rules.waveThresholdM} m)` : res?.maxWave ? "No" : res ? "No wave data" : "",
@@ -129,7 +129,7 @@ export async function buildWorkbook(inp: ReportInput): Promise<ExcelJS.Workbook>
   const info: [string, string | number | Date][] = [
     ["Period", `${inp.from} to ${inp.to}`],
     ["Monitoring window", `${pad(inp.rules.windowStartHour)}–${pad(inp.rules.windowEndHour)} (${inp.rules.timezone})`],
-    ["Wind rule", `BAD if sustained wind OR gust ≥ ${inp.rules.windThresholdKn} kn at any monitored point`],
+    ["Wind rule", `An hour is BAD if sustained wind ≥ ${inp.rules.windThresholdKn} kn at any monitored point; the day is BAD if BAD hours are more than half of the window. Gusts are not counted.`],
     ["Wave warning", `≥ ${inp.rules.waveThresholdM} m (separate; does not change the classification)`],
     ["Monitored points", inp.points.length],
     ["Total days analysed", st.analysed],

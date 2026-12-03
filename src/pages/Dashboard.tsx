@@ -1,4 +1,4 @@
-import { classify, windowHours } from "../lib/classify";
+import { classify, displayHours, windowHours } from "../lib/classify";
 import { addDays, daysBetween, nextWindowDate, todayIn } from "../lib/dates";
 import { enabledPoints, useSettings } from "../state/settings";
 import { useWeather } from "../state/useWeather";
@@ -43,7 +43,7 @@ export function Dashboard({ query }: { query: URLSearchParams }) {
                 ))}
               </div>
             </VerdictPanel>
-            <HourlyTable readings={dayReadings} pointIds={ids} hours={hours} />
+            <HourlyTable readings={dayReadings} pointIds={ids} hours={displayHours(s)} />
             </>}
           </div>
           <div className="dash-side">

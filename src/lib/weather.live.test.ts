@@ -38,7 +38,7 @@ describe.skipIf(!live)("live Open-Meteo", () => {
     expect(r.errors).toEqual([]);
     expect(days).toHaveLength(365);
     const peak = days.reduce((a, b) => ((b.maxSustained?.value ?? 0) > (a.maxSustained?.value ?? 0) ? b : a));
-    console.log("  peak sustained", peak.d, peak.maxSustained, "| BAD by gust only:", days.filter((d) => d.trigger === "gust").length);
+    console.log("  peak sustained", peak.d, peak.maxSustained, "| BAD:", days.filter((d) => d.status === "BAD").length);
   }, 180_000);
 
   test("last 10 days + 7-day forecast", async () => {

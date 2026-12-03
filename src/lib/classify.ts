@@ -3,7 +3,6 @@
 
 export type DataType = "forecast" | "past-forecast" | "reanalysis";
 export type Status = "GOOD" | "BAD" | "PARTIAL" | "UNAVAILABLE";
-export type Trigger = "sustained" | "gust" | "both";
 
 /** One point at one hour. `time` is local wall-clock "YYYY-MM-DDTHH:mm" (API asked for the settings timezone). */
 export interface Reading {
@@ -19,7 +18,7 @@ export interface Reading {
 }
 
 export interface Rules {
-  windThresholdKn: number; // BAD when sustained OR gust >= this
+  windThresholdKn: number; // an hour is BAD when sustained wind >= this at any point (gusts not counted)
   waveThresholdM: number; // wave warning when >= this; never changes status
   windowStartHour: number; // inclusive
   windowEndHour: number; // inclusive
@@ -35,14 +34,14 @@ export interface Peak {
 
 export interface Result {
   status: Status;
-  trigger: Trigger | null;
   maxSustained: Peak | null;
   maxGust: Peak | null;
   avgSustainedKn: number | null;
   maxWave: Peak | null;
   avgWaveM: number | null;
   waveWarning: boolean;
-  affectedHours: string[]; // "HH:00", sorted
+  affectedHours: string[]; // BAD hours "HH:00", sorted
+  hoursInWindow: number; // window hours asked about; day is BAD when affectedHours > half of these
   affectedPointIds: string[];
   missingSlots: number; // expected point-hours with no sustained wind
   dataTypes: DataType[];
@@ -77,28 +76,28 @@ export function classify(readings: Reading[], pointIds: string[], hours: number[
   const rs = readings.filter((x) => want.has(x.pointId) && hourSet.has(hourOf(x.time)) && inWindow(x.time, rules));
 
   const t = rules.windThresholdKn;
-  const badSustained = rs.filter((x) => x.sustainedKn != null && x.sustainedKn >= t);
-  const badGust = rs.filter((x) => x.gustKn != null && x.gustKn >= t);
-  const bad = [...badSustained, ...badGust];
+  const bad = rs.filter((x) => x.sustainedKn != null && x.sustainedKn >= t);
+  const badHours = [...new Set(bad.map((x) => hourOf(x.time)))];
+  const nHours = hours.filter((h) => h >= rules.windowStartHour && h <= rules.windowEndHour).length;
 
   const have = new Set(rs.filter((x) => x.sustainedKn != null).map((x) => `${x.pointId}|${hourOf(x.time)}`));
-  const expected = pointIds.length * hours.filter((h) => h >= rules.windowStartHour && h <= rules.windowEndHour).length;
+  const expected = pointIds.length * nHours;
   const missingSlots = expected - have.size;
 
-  const status: Status = bad.length ? "BAD" : have.size === 0 ? "UNAVAILABLE" : missingSlots > 0 ? "PARTIAL" : "GOOD";
-  const trigger: Trigger | null = !bad.length ? null : badSustained.length && badGust.length ? "both" : badSustained.length ? "sustained" : "gust";
+  // Majority rule: BAD only when BAD hours outnumber the rest of the window (missing hours can't rescue it).
+  const status: Status = badHours.length * 2 > nHours ? "BAD" : have.size === 0 ? "UNAVAILABLE" : missingSlots > 0 ? "PARTIAL" : "GOOD";
 
   const maxWave = peak(rs, "waveM");
   return {
     status,
-    trigger,
     maxSustained: peak(rs, "sustainedKn"),
     maxGust: peak(rs, "gustKn"),
     avgSustainedKn: mean(rs.map((x) => x.sustainedKn)),
     maxWave,
     avgWaveM: mean(rs.map((x) => x.waveM)),
     waveWarning: maxWave != null && maxWave.value >= rules.waveThresholdM,
-    affectedHours: [...new Set(bad.map((x) => `${x.time.slice(11, 13)}:00`))].sort(),
+    affectedHours: badHours.map((h) => `${String(h).padStart(2, "0")}:00`).sort(),
+    hoursInWindow: nHours,
     affectedPointIds: [...new Set(bad.map((x) => x.pointId))].sort(),
     missingSlots,
     dataTypes: [...new Set(rs.flatMap((x) => [x.sustainedKn != null ? x.windType : null, x.waveType]).filter((t): t is DataType => t != null))],
@@ -107,6 +106,12 @@ export function classify(readings: Reading[], pointIds: string[], hours: number[
 
 export const windowHours = (r: Rules) =>
   Array.from({ length: r.windowEndHour - r.windowStartHour + 1 }, (_, i) => r.windowStartHour + i);
+
+/** Hour-by-hour views: the window plus the rest of the day to 23:00 (display only, never classified as part of the day). */
+export const displayHours = (r: Rules) => Array.from({ length: 24 - r.windowStartHour }, (_, i) => r.windowStartHour + i);
+
+/** Rules for classifying one display hour on its own, even outside the window. */
+export const hourRules = (r: Rules, h: number): Rules => ({ ...r, windowStartHour: h, windowEndHour: h });
 
 /** "07:00–09:00, 11:00" from sorted "HH:00" list. */
 export function hourRanges(hours: string[]): string {

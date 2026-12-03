@@ -61,7 +61,7 @@ export function MapPage({ query }: { query: URLSearchParams }) {
 
       <MonitoringMap readings={rs} s={s} hours={hours} date={date} />
       <p className="map-legend">
-        Pins show each point's peak sustained wind (kn) in the window. <span className="legend legend-bad">BAD</span> ≥ {s.windThresholdKn} kn (sustained or gust) ·{" "}
+        Pins show each point's peak sustained wind (kn) in the window. <span className="legend legend-bad">BAD</span> = sustained wind ≥ {s.windThresholdKn} kn in more than half the window hours ·{" "}
         <span className="legend legend-good">GOOD</span> · <span className="legend legend-partial">PARTIAL</span> · <span className="legend legend-unavailable">NO DATA</span>
       </p>
       <PointTable readings={rs} points={points} hours={hours} windowLabel={windowLabel} />

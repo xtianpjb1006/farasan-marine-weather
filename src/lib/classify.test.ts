@@ -26,23 +26,30 @@ const grid = (kn: number, over: Reading[] = []) => {
 };
 const day = (rs: Reading[]) => classify(rs, P, H, R);
 
-describe("wind threshold (owner test cases)", () => {
+/** Hours `hs` at point a set to kn (the rest 10). */
+const badAt = (kn: number, hs: number[]) => grid(10, hs.map((h) => r("a", h, kn)));
+
+describe("wind threshold per hour (owner test cases)", () => {
   test("19 kn → GOOD", () => expect(day(grid(19)).status).toBe("GOOD"));
   test("19.9 kn → GOOD", () => expect(day(grid(19.9)).status).toBe("GOOD"));
-  test("20 kn → BAD", () => expect(day(grid(10, [r("b", 9, 20)])).status).toBe("BAD"));
-  test("21 kn → BAD", () => expect(day(grid(10, [r("a", 7, 21)])).status).toBe("BAD"));
+  test("20 kn every hour → BAD", () => expect(day(grid(20)).status).toBe("BAD"));
+  test("one point at 20 kn makes that hour BAD", () => expect(classify(badAt(20, [9]), P, [9], R).status).toBe("BAD"));
 });
 
-describe("gusts count (owner decision)", () => {
-  test("gust 20 with sustained 15 → BAD, trigger gust", () => {
-    const res = day(grid(10, [r("a", 8, 15, { gustKn: 20 })]));
-    expect(res.status).toBe("BAD");
-    expect(res.trigger).toBe("gust");
+describe("majority of window hours (owner decision)", () => {
+  test("5 good + 2 bad → GOOD, bad hours still listed", () => {
+    const res = day(badAt(21, [7, 8]));
+    expect(res.status).toBe("GOOD");
+    expect(res.affectedHours).toEqual(["07:00", "08:00"]);
+    expect(res.hoursInWindow).toBe(7);
   });
-  test("sustained and gust both over → trigger both", () => {
-    expect(day(grid(10, [r("a", 8, 21, { gustKn: 26 })])).trigger).toBe("both");
-  });
-  test("gust 19.9 → GOOD", () => expect(day(grid(10, [r("a", 8, 15, { gustKn: 19.9 })])).status).toBe("GOOD"));
+  test("4 good + 3 bad → GOOD", () => expect(day(badAt(21, [6, 9, 12])).status).toBe("GOOD"));
+  test("3 good + 4 bad → BAD", () => expect(day(badAt(21, [6, 7, 8, 12])).status).toBe("BAD"));
+  test("even window tie (3 vs 3) → GOOD", () => expect(classify(badAt(21, [6, 7, 8]), P, [6, 7, 8, 9, 10, 11], { ...R, windowEndHour: 11 }).status).toBe("GOOD"));
+});
+
+describe("gusts do not count (owner decision)", () => {
+  test("gust 30 every hour with sustained 15 → GOOD", () => expect(day(grid(15).map((x) => ({ ...x, gustKn: 30 }))).status).toBe("GOOD"));
   test("missing gust alone does not make PARTIAL", () => expect(day(grid(10)).status).toBe("GOOD"));
 });
 
@@ -55,9 +62,10 @@ describe("missing data", () => {
     expect(res.missingSlots).toBe(7);
   });
   test("one hour missing → PARTIAL", () => expect(day(grid(10).filter((x) => !(x.pointId === "b" && x.time.endsWith("12:00")))).status).toBe("PARTIAL"));
-  test("some missing but one ≥ 20 → BAD (danger confirmed)", () => {
-    expect(day(grid(10, [r("a", 9, 22)]).filter((x) => x.pointId === "a")).status).toBe("BAD");
+  test("some missing but 4 of 7 hours ≥ 20 → BAD (majority confirmed)", () => {
+    expect(day(badAt(22, [6, 7, 8, 9]).filter((x) => x.pointId === "a")).status).toBe("BAD");
   });
+  test("some missing, 1 hour ≥ 20 → PARTIAL", () => expect(day(badAt(22, [9]).filter((x) => x.pointId === "a")).status).toBe("PARTIAL"));
 });
 
 describe("waves are separate", () => {
@@ -77,8 +85,8 @@ describe("window 06:00–12:00 inclusive", () => {
     expect(res.maxSustained?.value).toBe(10);
   });
   test("06:00 and 12:00 count", () => {
-    expect(day(grid(10, [r("a", 6, 20)])).status).toBe("BAD");
-    expect(day(grid(10, [r("a", 12, 20)])).status).toBe("BAD");
+    expect(day(badAt(20, [6, 7, 8, 12])).status).toBe("BAD");
+    expect(day(badAt(20, [7, 8, 9])).status).toBe("GOOD");
   });
   test("7 hourly slots per point", () => expect(H).toEqual([6, 7, 8, 9, 10, 11, 12]));
 });

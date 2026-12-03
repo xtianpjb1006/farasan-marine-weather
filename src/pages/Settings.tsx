@@ -63,7 +63,7 @@ function General() {
           <option value="dark">Dark</option>
         </select>
       </Field>
-      <Field label="Wind threshold (kn)" help="BAD when sustained wind OR gust reaches this at any point." err={errs.wind}>
+      <Field label="Wind threshold (kn)" help="An hour is BAD when sustained wind reaches this at any point; the day is BAD when more than half of the window hours are BAD. Gusts are not counted." err={errs.wind}>
         <input type="number" inputMode="decimal" step="0.5" min={1} max={100} value={d.wind} onChange={(e) => setD({ ...d, wind: e.target.value })} />
       </Field>
       <Field label="Wave warning (m)" help="Separate amber warning; never changes GOOD/BAD." err={errs.wave}>

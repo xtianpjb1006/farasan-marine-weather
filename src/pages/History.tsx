@@ -63,7 +63,7 @@ export function HistoryCalendar({ query }: { query: URLSearchParams }) {
           {days.map((d) => <DayCell key={d.date} d={d} loading={loading} today={today} />)}
         </div>
         <p className="cal-key">
-          <b>B</b> BAD · <b>G</b> GOOD · <b>P</b> PARTIAL DATA · <b>–</b> DATA UNAVAILABLE · blank = not forecast yet · "not loaded" = download failed (Retry above). Each cell: peak sustained wind, peak gust (g), in kn, and max wave (m) in the {String(s.windowStartHour).padStart(2, "0")}:00–{String(s.windowEndHour).padStart(2, "0")}:00 window.
+          <b>B</b> BAD · <b>G</b> GOOD · <b>P</b> PARTIAL DATA · <b>–</b> DATA UNAVAILABLE · blank = not forecast yet · "not loaded" = download failed (Retry above). Each cell: peak sustained wind (kn) and max wave (m) in the {String(s.windowStartHour).padStart(2, "0")}:00–{String(s.windowEndHour).padStart(2, "0")}:00 window.
         </p>
       </section>
 
@@ -73,7 +73,6 @@ export function HistoryCalendar({ query }: { query: URLSearchParams }) {
 }
 
 function DayCell({ d, loading, today }: { d: DayRow; loading: boolean; today: string }) {
-  const threshold = useSettings().windThresholdKn;
   const n = Number(d.date.slice(8));
   if (!d.res || loading)
     return (
@@ -93,8 +92,6 @@ function DayCell({ d, loading, today }: { d: DayRow; loading: boolean; today: st
       </span>
       {/* 1 decimal: whole knots would show a GOOD 19.6 as "20" */}
       {r.maxSustained && <span className="cal-fig">{r.maxSustained.value.toFixed(1)}</span>}
-      {/* gust shown too: most BAD days here are gust-triggered with low sustained wind */}
-      {r.maxGust && <span className={`cal-gust ${r.maxGust.value >= threshold ? "t-bad" : ""}`}>g {r.maxGust.value.toFixed(1)}</span>}
       {r.maxWave && <span className="cal-sub">{r.maxWave.value.toFixed(1)} m{r.waveWarning ? " ⚠" : ""}</span>}
       {r.status === "BAD" && <span className="cal-hours">{hourRanges(r.affectedHours)}</span>}
     </a>

@@ -34,7 +34,7 @@ export function DayStrip({ dates, readings, pointIds, hours, current, failed = [
                 <span className="tile-date">{longDate(d).replace(/, \d{4}$/, "")}</span>
                 <StatusChip status={res.status} size="sm" />
                 <span className="tile-fig">{kn(res.maxSustained?.value)}</span>
-                <span className="tile-sub">gust {kn(res.maxGust?.value)}</span>
+                <span className="tile-sub">{res.affectedHours.length} of {res.hoursInWindow} h ≥ {s.windThresholdKn} kn</span>
               </a>
             </li>
           );

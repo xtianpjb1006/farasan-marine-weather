@@ -26,12 +26,11 @@ export function VerdictPanel({ date, res, stale, children }: { date: string; res
         <p className="verdict-headline">{STATUS_HEADLINE[res.status]}</p>
       </div>
 
-      {res.status === "BAD" && <WhyLine res={res} name={name} threshold={s.windThresholdKn} />}
+      {res.affectedHours.length > 0 && <WhyLine res={res} name={name} threshold={s.windThresholdKn} />}
       {res.status === "PARTIAL" && <p className="why">{res.missingSlots} point-hours have no wind data.</p>}
 
       <dl className="figures">
         <Fig label="Peak wind" value={kn(res.maxSustained?.value)} sub={res.maxSustained && `${hhmm(res.maxSustained.time)} · ${name(res.maxSustained.pointId)}`} />
-        <Fig label="Peak gust" value={kn(res.maxGust?.value)} sub={res.maxGust && `${hhmm(res.maxGust.time)} · ${name(res.maxGust.pointId)}`} />
         <Fig label="Average wind" value={kn(res.avgSustainedKn)} />
         <Fig label="Max wave" value={m(res.maxWave?.value)} sub={res.maxWave && `${hhmm(res.maxWave.time)} · ${name(res.maxWave.pointId)}`} />
       </dl>
@@ -45,12 +44,12 @@ export function VerdictPanel({ date, res, stale, children }: { date: string; res
 }
 
 function WhyLine({ res, name, threshold }: { res: Result; name: (id: string) => string; threshold: number }) {
-  const cause = res.trigger === "gust" ? "Gusts" : res.trigger === "sustained" ? "Sustained wind" : "Sustained wind and gusts";
   const pts = res.affectedPointIds.map(name);
   const shown = pts.slice(0, 3).join(", ") + (pts.length > 3 ? ` +${pts.length - 3} more` : "");
   return (
     <p className="why">
-      <strong>{cause} ≥ {threshold} kn</strong> at {shown} · {hourRanges(res.affectedHours)}
+      <strong>Sustained wind ≥ {threshold} kn in {res.affectedHours.length} of {res.hoursInWindow} hours</strong> ({hourRanges(res.affectedHours)}) at {shown}
+      {res.status !== "BAD" && " — not more than half the window, so not BAD"}
     </p>
   );
 }

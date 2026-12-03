@@ -11,7 +11,7 @@ const pts: MonitoringPoint[] = [
 const H = windowHours(DEFAULT_RULES);
 const dates = daysBetween("2026-08-01", "2026-08-31");
 
-// Deterministic August: day n has sustained = 10 + (n % 12) → some days ≥ 20 (BAD); Aug 5 missing point b (PARTIAL); Aug 6 empty (UNAVAILABLE).
+// Deterministic August: day n has sustained = 10 + (n % 12) at 06–09 (4 of 7 hours) → some days ≥ 20 (BAD); Aug 3 gusts 30 (still GOOD); Aug 5 missing point b (PARTIAL); Aug 6 empty (UNAVAILABLE).
 function readings(): Reading[] {
   const out: Reading[] = [];
   for (const d of dates) {
@@ -22,7 +22,7 @@ function readings(): Reading[] {
       for (const h of H) {
         out.push({
           pointId: p.id, time: `${d}T${String(h).padStart(2, "0")}:00`,
-          sustainedKn: h === 9 && p.id === "a" ? 10 + (n % 12) : 8, gustKn: n === 3 && h === 10 ? 21 : 12,
+          sustainedKn: h <= 9 && p.id === "a" ? 10 + (n % 12) : 8, gustKn: n === 3 ? 30 : 12,
           windDir: 315, waveM: 0.4 + (n % 3) * 0.2, waveDir: 300, windType: "past-forecast", waveType: "past-forecast",
         });
       }
@@ -77,16 +77,17 @@ test("statuses are colour-filled: BAD red, GOOD green, PARTIAL orange, UNAVAILAB
   expect(fillOf("DATA UNAVAILABLE")).toBe("FF5D6B80");
 });
 
-test("BAD sheet = only BAD days; gust-only BAD (Aug 3) included", async () => {
+test("BAD sheet = only BAD days; gust-only Aug 3 is GOOD; bad-hour count shown", async () => {
   const { back } = await roundTrip();
   const daily = back.getWorksheet("Daily Weather Records")!;
   const bad = back.getWorksheet("Bad Weather Summary")!;
   let n = 0;
   daily.eachRow((r, i) => i > 1 && r.getCell(9).value === "BAD WEATHER" && n++);
   expect(bad.rowCount - 1).toBe(n);
-  const aug3 = daily.getRow(4);
-  expect(aug3.getCell(9).value).toBe("BAD WEATHER");
-  expect(aug3.getCell(10).value).toBe("Gust");
+  expect(n).toBe(4); // Aug 10, 11, 22, 23
+  expect(daily.getRow(4).getCell(9).value).toBe("GOOD WEATHER");
+  expect(daily.getRow(11).getCell(9).value).toBe("BAD WEATHER");
+  expect(daily.getRow(11).getCell(10).value).toBe("4 of 7");
 });
 
 test("filters and frozen header on data sheets; hourly rows = days with data × hours × points", async () => {

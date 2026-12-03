@@ -79,7 +79,7 @@ export function DayReport({ date }: { date: string }) {
 
           <section className="card" aria-labelledby="grid-h">
             <h2 id="grid-h" className="card-title">Wind by point and hour</h2>
-            <p className="card-sub">Sustained / gust in knots. Red = at or above {s.windThresholdKn} kn.</p>
+            <p className="card-sub">Sustained / gust in knots. Red = sustained wind at or above {s.windThresholdKn} kn (gusts are not counted).</p>
             <div className="scroll-x" tabIndex={0}>
               <table className="table grid-table">
                 <thead>
@@ -96,7 +96,7 @@ export function DayReport({ date }: { date: string }) {
                         const r = at(p.id, h);
                         const over = (v?: number | null) => v != null && v >= s.windThresholdKn;
                         return (
-                          <td key={h} className={`num ${over(r?.sustainedKn) || over(r?.gustKn) ? "cell-over" : ""}`}>
+                          <td key={h} className={`num ${over(r?.sustainedKn) ? "cell-over" : ""}`}>
                             {/* 1 decimal: whole knots would show 19.6 as "20" without the red mark */}
                             {r?.sustainedKn == null ? "—" : `${r.sustainedKn.toFixed(1)} / ${r.gustKn?.toFixed(1) ?? "—"}`}
                           </td>

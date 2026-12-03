@@ -12,7 +12,7 @@ test("August 2026: every day classified, not-yet excluded, % of days with data",
   const dates = Array.from({ length: 31 }, (_, i) => `2026-08-${String(i + 1).padStart(2, "0")}`);
   const rs = [
     ...full("2026-08-01", 10),
-    ...full("2026-08-02", 10, 23, 1.4), // BAD
+    ...full("2026-08-02", 21, 23, 1.4), // BAD
     ...full("2026-08-03", 12, 19.9), // GOOD
     ...full("2026-08-04", 10).slice(0, 3), // PARTIAL
     // 05 has no data → UNAVAILABLE
