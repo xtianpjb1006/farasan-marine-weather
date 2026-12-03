@@ -32,7 +32,7 @@ export function VerdictPanel({ date, res, stale, children }: { date: string; res
       <dl className="figures">
         <Fig label="Peak wind" value={kn(res.maxSustained?.value)} sub={res.maxSustained && `${hhmm(res.maxSustained.time)} · ${name(res.maxSustained.pointId)}`} />
         <Fig label="Average wind" value={kn(res.avgSustainedKn)} />
-        <Fig label="Max wave" value={m(res.maxWave?.value)} sub={res.maxWave && `${hhmm(res.maxWave.time)} · ${name(res.maxWave.pointId)}`} />
+        <Fig label="Average wave" value={m(res.avgWaveM)} />
       </dl>
 
       <WaveBadge maxWave={res.maxWave?.value ?? null} threshold={s.waveThresholdM} />

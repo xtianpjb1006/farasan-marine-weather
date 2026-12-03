@@ -10,7 +10,7 @@ export function HourlyTable({ readings, pointIds, hours }: { readings: Reading[]
   return (
     <section className="card" aria-labelledby="hourly-h">
       <h2 id="hourly-h" className="card-title">Hour by hour</h2>
-      <p className="card-sub">Highest value across all {pointIds.length} points each hour. An hour is BAD when sustained wind reaches {s.windThresholdKn} kn; gusts are shown but not counted.</p>
+      <p className="card-sub">Wind and gust: highest across all {pointIds.length} points each hour. Wave: average across the points. An hour is BAD when sustained wind reaches {s.windThresholdKn} kn; gusts are shown but not counted.</p>
       <table className="table">
         <thead>
           <tr>
@@ -18,7 +18,7 @@ export function HourlyTable({ readings, pointIds, hours }: { readings: Reading[]
             <th scope="col" className="num">Wind</th>
             <th scope="col">Dir</th>
             <th scope="col" className="num">Gust</th>
-            <th scope="col" className="num">Wave</th>
+            <th scope="col" className="num">Avg wave</th>
             <th scope="col">Status</th>
           </tr>
         </thead>
@@ -38,7 +38,7 @@ export function HourlyTable({ readings, pointIds, hours }: { readings: Reading[]
                 <td className={`num ${bad(res.maxSustained?.value) ?? ""}`}>{kn(res.maxSustained?.value)}</td>
                 <td>{compass(dir)}</td>
                 <td className="num">{kn(res.maxGust?.value)}</td>
-                <td className={`num ${res.waveWarning ? "wave-over" : ""}`}>{m(res.maxWave?.value)}</td>
+                <td className={`num ${res.avgWaveM != null && res.avgWaveM >= s.waveThresholdM ? "wave-over" : ""}`}>{m(res.avgWaveM)}</td>
                 <td><StatusChip status={res.status} size="sm" /></td>
               </tr>
               </Fragment>

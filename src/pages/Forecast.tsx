@@ -10,19 +10,21 @@ import { href } from "../router";
 
 const pad = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
-/** Max across points for each timestamp. */
+/** Wind and gust: max across points; wave: average across points, for each timestamp. */
 function hourlyMax(rs: Reading[]): Row[] {
   const by = new Map<string, Row>();
+  const waves = new Map<string, number[]>();
   for (const r of rs) {
     const row = by.get(r.time) ?? { x: r.time, wind: null, gust: null, wave: null };
-    const up = (k: "wind" | "gust" | "wave", v: number | null) => {
+    const up = (k: "wind" | "gust", v: number | null) => {
       if (v != null && (row[k] == null || v > (row[k] as number))) row[k] = v;
     };
     up("wind", r.sustainedKn);
     up("gust", r.gustKn);
-    up("wave", r.waveM);
+    if (r.waveM != null) waves.set(r.time, [...(waves.get(r.time) ?? []), r.waveM]);
     by.set(r.time, row);
   }
+  for (const [t, v] of waves) by.get(t)!.wave = v.reduce((a, b) => a + b, 0) / v.length;
   return [...by.values()].sort((a, b) => a.x.localeCompare(b.x));
 }
 
@@ -87,7 +89,7 @@ export function Forecast() {
                   <p className="day-card-sub">{STATUS_HEADLINE[res.status]}</p>
                   <dl className="day-card-figs">
                     <div><dt>Wind</dt><dd>{kn(res.maxSustained?.value)}</dd></div>
-                    <div><dt>Wave</dt><dd>{m(res.maxWave?.value)}{res.waveWarning && <span className="wave-dot" title="Wave warning" aria-label="Wave warning"> ⚠</span>}</dd></div>
+                    <div><dt>Avg wave</dt><dd>{m(res.avgWaveM)}{res.waveWarning && <span className="wave-dot" title="Wave warning" aria-label="Wave warning"> ⚠</span>}</dd></div>
                   </dl>
                   {cells(d, hours, "Status by hour")}
                   <p className="hour-after-label">After the window — not counted</p>
@@ -113,16 +115,16 @@ export function Forecast() {
             summary={`Hourly wind for the next 7 days. ${bad.length} days reach ${s.windThresholdKn} knots in the monitoring window.`}
           />
           <SeriesChart
-            title="Wave height — highest across all points"
+            title="Wave height — average across all points"
             data={rows}
-            series={[{ key: "wave", label: "Wave height", color: "var(--color-chart-wave)", unit: "m", digits: 2 }]}
+            series={[{ key: "wave", label: "Average wave height", color: "var(--color-chart-wave)", unit: "m", digits: 2 }]}
             threshold={s.waveThresholdM}
             thresholdLabel={`${s.waveThresholdM} m wave warning`}
             bands={bands}
             ticks={dayTicks}
             xTick={tick}
             xTooltip={tip}
-            summary={`Hourly significant wave height for the next 7 days; warning level ${s.waveThresholdM} m.`}
+            summary={`Hourly significant wave height, averaged across the points, for the next 7 days; warning level ${s.waveThresholdM} m.`}
             height={200}
           />
           <p className="map-legend">Shaded bands are the {pad(s.windowStartHour)}–{pad(s.windowEndHour)} monitoring window. Values outside it are shown for context and do not affect the verdict.</p>
